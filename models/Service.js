@@ -79,8 +79,8 @@ serviceSchema.index({
   shortDescription: "text",
 });
 
-const service =
-  mongoose.models.service ||
-  mongoose.model("service", serviceSchema);
+const Service =
+  mongoose.models.Service ||
+  mongoose.model("Service", serviceSchema);
 
-export default service;
+export default Service;

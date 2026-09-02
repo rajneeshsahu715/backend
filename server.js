@@ -4,7 +4,6 @@ dns.setServers([
   "8.8.8.8",
   "1.1.1.1",
 ]);
-
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
@@ -29,10 +28,10 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
 
-  // Add your Vercel frontend URL here after deployment
+  // Production frontend
   process.env.FRONTEND_URL,
 
-  // Add your Vercel admin URL here after deployment
+  // Production admin
   process.env.ADMIN_URL,
 ].filter(Boolean);
 
@@ -47,12 +46,12 @@ app.use(
         return callback(null, true);
       }
 
-      // Exact origin match
+      // Exact allowed origin
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
-      // Allow Vercel preview/deployment URLs
+      // Allow Vercel preview URLs
       if (
         origin.endsWith(".vercel.app") ||
         origin.includes("localhost")
@@ -105,12 +104,6 @@ app.use(
     extended: true,
   })
 );
-
-/* =====================================================
-   DATABASE
-===================================================== */
-
-connectDB();
 
 /* =====================================================
    ROUTES
@@ -166,9 +159,26 @@ app.use((err, req, res, next) => {
 });
 
 /* =====================================================
-   SERVER
+   START SERVER
 ===================================================== */
 
-app.listen(PORT, () => {
-  console.log(`MEDICARE server running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(
+        `MEDICARE server running on port ${PORT}`
+      );
+    });
+  } catch (error) {
+    console.error(
+      "❌ Failed to start MEDICARE server:",
+      error
+    );
+
+    process.exit(1);
+  }
+};
+
+startServer();

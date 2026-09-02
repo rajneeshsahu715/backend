@@ -1,4 +1,4 @@
-import Service from "../models/service.js";
+import Service from "../models/Service.js";
 import {
   uploadToCloudinary,
   deleteFromCloudinary

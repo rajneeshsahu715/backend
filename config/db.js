@@ -5,18 +5,23 @@ export const connectDB = async () => {
     const mongoUri = process.env.MONGODB_URI;
 
     if (!mongoUri) {
-      console.error("❌ MONGODB_URI is missing in .env");
-      process.exit(1);
+      throw new Error("MONGODB_URI is not defined in .env");
     }
 
-    console.log("🔗 MongoDB URI found:", mongoUri.substring(0, 25) + "...");
+    const connection = await mongoose.connect(mongoUri);
 
-    await mongoose.connect(mongoUri);
+    console.log(
+      "MongoDB Connected Successfully: " +
+        connection.connection.host
+    );
 
-    console.log("✅ MongoDB Connected Successfully");
+    return connection;
   } catch (error) {
-    console.error("❌ MongoDB Connection Failed:");
-    console.error(error.message);
-    process.exit(1);
+    console.error(
+      "MongoDB Connection Error:",
+      error.message
+    );
+
+    throw error;
   }
 };
